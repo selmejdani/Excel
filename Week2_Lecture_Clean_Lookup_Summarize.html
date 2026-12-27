@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2 Lecture — Clean, Look Up & Summarize</title>
+<style>
+
+  :root{
+    --green:#1D6F42; --green-dark:#145232; --green-light:#E8F3EC; --green-mid:#B9DCC6;
+    --ink:#1F2A24; --muted:#5D6B63; --line:#D5DDD8; --bg:#F6F8F7; --white:#fff;
+    --yellow:#FFF4C2; --red:#C0392B; --red-light:#FBE9E7; --blue:#2463A6; --blue-light:#E6EFF9;
+    --grid-head:#EEF1EF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  header{background:var(--green);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .logo{width:40px;height:40px;border-radius:8px;background:#fff;color:var(--green);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:22px}
+  header h1{font-size:20px;margin:0;font-weight:600}
+  header small{opacity:.85;display:block;font-size:13px}
+  .progress-wrap{margin-left:auto;min-width:220px}
+  .progress-label{font-size:12px;opacity:.9;margin-bottom:4px;text-align:right}
+  .progress{height:8px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+  .progress>div{height:100%;width:0;background:#fff;transition:width .4s}
+  .layout{display:flex;max-width:1200px;margin:0 auto;gap:24px;padding:24px}
+  nav{width:240px;flex-shrink:0;position:sticky;top:96px;align-self:flex-start}
+  nav ol{list-style:none;padding:0;margin:0;counter-reset:n}
+  nav li{counter-increment:n;margin-bottom:4px}
+  nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--muted)}
+  nav button::before{content:counter(n);width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;background:#fff}
+  nav button:hover{background:var(--green-light)}
+  nav button.active{background:var(--green-light);color:var(--green-dark);font-weight:600}
+  nav button.active::before{border-color:var(--green);color:var(--green)}
+  nav button.done::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff}
+  main{flex:1;min-width:0}
+  section.lesson{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 36px;animation:fade .3s}
+  section.lesson.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{margin:0 0 4px;font-size:26px;color:var(--green-dark)}
+  .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted);font-weight:700}
+  h3{font-size:18px;margin:26px 0 8px}
+  p{margin:8px 0}
+  .tip,.warn,.task{border-radius:10px;padding:12px 16px;margin:16px 0;font-size:15px}
+  .tip{background:var(--blue-light);border-left:4px solid var(--blue)}
+  .warn{background:var(--red-light);border-left:4px solid var(--red)}
+  .task{background:var(--yellow);border-left:4px solid #D4A600}
+  .task b:first-child{display:block;margin-bottom:2px}
+  kbd{background:#fff;border:1px solid #bbb;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font-family:Consolas,monospace;font-size:13px}
+  code{background:var(--grid-head);padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:none;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:9px 16px;border-radius:8px;cursor:pointer;font-family:inherit}
+  .btn:hover{background:var(--green-dark)}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .btn.ghost:hover{background:var(--green-light)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .footer-nav{display:flex;justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+  .feedback{margin-top:10px;font-weight:600;min-height:22px}
+  .ok{color:var(--green)} .bad{color:var(--red)}
+  /* spreadsheet look */
+  .sheet{border-collapse:collapse;font-size:14px;margin:12px 0;user-select:none;background:#fff}
+  .sheet th,.sheet td{border:1px solid #D4D4D4;padding:5px 10px;min-width:70px;height:30px;white-space:nowrap}
+  .sheet .rh,.sheet .ch{background:var(--grid-head);color:#555;text-align:center;font-weight:500;min-width:36px;font-size:12px}
+  .sheet td.cell{cursor:pointer}
+  .sheet td.cell:hover{background:#F2F8F4}
+  .sheet td.sel{outline:2.5px solid var(--green);outline-offset:-2px;background:#F2F8F4}
+  .sheet .ch.hl,.sheet .rh.hl{background:#D3E8DA;color:var(--green-dark);font-weight:700}
+  .namebox{display:flex;gap:0;margin-top:8px;font-family:Consolas,monospace;font-size:14px;border:1px solid #ccc;border-radius:6px;overflow:hidden;width:max-content}
+  .namebox span{padding:6px 12px}
+  .namebox span:first-child{background:var(--grid-head);border-right:1px solid #ccc;min-width:64px;text-align:center;font-weight:700}
+  .namebox span:last-child{min-width:240px}
+  .num{text-align:right}
+  /* table styles */
+  table.xt{border-collapse:collapse;font-size:14px;margin:12px 0;background:#fff}
+  table.xt th,table.xt td{padding:7px 12px;border:1px solid #D4D4D4;white-space:nowrap}
+  table.xt.styled th{background:var(--green);color:#fff;border-color:var(--green);text-align:left;position:relative;padding-right:34px}
+  table.xt.styled td{border-color:#E1E8E3}
+  table.xt.styled.banded tbody tr:nth-child(even) td{background:var(--green-light)}
+  table.xt.styled tfoot td{border-top:2.5px double var(--green);font-weight:700;background:#fff}
+  .fbtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:20px;border-radius:3px;border:1px solid rgba(255,255,255,.7);background:#fff;color:var(--green);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .fbtn.active{background:#FFD24D;border-color:#FFD24D}
+  .menu{position:absolute;z-index:30;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:8px;min-width:200px;font-size:14px;color:var(--ink);font-weight:400}
+  .menu button{all:unset;display:block;width:100%;padding:6px 10px;border-radius:5px;cursor:pointer;box-sizing:border-box}
+  .menu button:hover{background:var(--green-light)}
+  .menu hr{border:none;border-top:1px solid var(--line);margin:6px 0}
+  .menu label{display:flex;gap:8px;padding:3px 10px;cursor:pointer;align-items:center}
+  .ribbon{display:flex;gap:6px;background:var(--grid-head);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:6px;flex-wrap:wrap;align-items:center}
+  .ribbon .rb{all:unset;cursor:pointer;padding:6px 12px;border-radius:5px;font-size:13px;background:#fff;border:1px solid var(--line)}
+  .ribbon .rb:hover{border-color:var(--green);color:var(--green)}
+  .ribbon .rb.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .ribbon select,.ribbon input{font-family:inherit;font-size:13px;padding:5px;border:1px solid var(--line);border-radius:5px}
+  .canvas{border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:12px;overflow-x:auto;position:relative}
+  .dialog-back{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:50}
+  .dialog{background:#fff;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:340px;overflow:hidden}
+  .dialog .dh{background:var(--grid-head);padding:10px 14px;font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
+  .dialog .db{padding:16px 14px;font-size:14px}
+  .dialog .df{padding:10px 14px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+  .dialog input[type=text]{width:100%;padding:6px;font-family:Consolas,monospace;border:1px solid #bbb;border-radius:4px;margin:6px 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+  .card h4{margin:0 0 6px;font-size:15px}
+  .good-bad td.bad-cell{cursor:pointer}
+  .good-bad td.found{background:var(--red-light)!important;outline:2px solid var(--red);outline-offset:-2px}
+  .chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;background:var(--green-light);color:var(--green-dark);margin-right:4px}
+  .formula-bar{display:flex;align-items:center;border:1px solid #ccc;border-radius:6px;overflow:hidden;font-family:Consolas,monospace;font-size:14px;margin:10px 0;background:#fff}
+  .formula-bar .fx{background:var(--grid-head);padding:6px 12px;font-style:italic;border-right:1px solid #ccc;color:#666}
+  .formula-bar input{border:none;flex:1;padding:7px 10px;font-family:inherit;font-size:14px;outline:none}
+  .newcol{background:#FFFBEA!important}
+  .quiz-q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .quiz-q .qt{font-weight:600;margin-bottom:8px}
+  .quiz-q label{display:block;padding:7px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+  .quiz-q label:hover{background:var(--bg)}
+  .quiz-q label.right{background:var(--green-light);border-color:var(--green)}
+  .quiz-q label.wrong{background:var(--red-light);border-color:var(--red)}
+  .quiz-q .why{font-size:14px;color:var(--muted);margin-top:6px;display:none}
+  .score-big{font-size:40px;font-weight:800;color:var(--green)}
+  .cert{border:3px double var(--green);border-radius:14px;padding:30px;text-align:center;background:linear-gradient(180deg,#fff,var(--green-light));margin-top:20px;display:none}
+  .cert input{font-size:22px;text-align:center;border:none;border-bottom:2px solid var(--green);background:transparent;font-family:Georgia,serif;width:70%;margin:8px 0;outline:none}
+  .shortcuts td{padding:6px 10px;border-bottom:1px solid var(--line)}
+  @media (max-width:860px){nav{display:none}.layout{padding:12px}section.lesson{padding:20px}.grid2{grid-template-columns:1fr}.progress-wrap{min-width:120px}}
+  @media print{header,nav,.footer-nav{display:none}section.lesson{display:block!important;page-break-after:always;border:none}}
+
+  .qc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;background:#FCFDFC}
+  .qc .qt{font-weight:600;margin-bottom:8px}
+  .qc .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 12px;margin:5px 0;cursor:pointer;font-family:inherit;font-size:14px}
+  .qc .opt:hover{border-color:var(--green)}
+  .qc .opt.right{background:var(--green-light);border-color:var(--green);font-weight:600}
+  .qc .opt.wrong{background:var(--red-light);border-color:var(--red)}
+  .qc .why{display:none;font-size:14px;margin-top:8px;color:var(--muted)}
+  .play{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .play h4{margin:0 0 10px;color:var(--green-dark);font-size:15px}
+  .play h4::before{content:"🧪 ";}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+  .controls select,.controls input{font-family:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+  .fx-out{font-family:Consolas,monospace;background:var(--grid-head);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:14px;word-break:break-all}
+  .result{font-size:22px;font-weight:800;color:var(--green)}
+  td.hit{background:#FFF1B8!important}
+  td.hitc{background:#D9EEDF!important;font-weight:700}
+  .bars{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bar-row{display:flex;align-items:center;gap:8px;font-size:13px}
+  .bar-row .lbl{width:110px;text-align:right;color:var(--muted)}
+  .bar-row .bar{height:20px;background:var(--green);border-radius:3px;transition:width .4s}
+  .bar-row .val{font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+  .kpi .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .kpi .v{font-size:22px;font-weight:800;color:var(--green-dark)}
+  .slicer{display:flex;gap:6px;flex-wrap:wrap}
+  .slicer button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+  .slicer button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .daytag{display:inline-block;background:var(--green);color:#fff;border-radius:12px;font-size:12px;font-weight:700;padding:2px 10px;margin-right:6px}
+  .scroll{overflow-x:auto}
+  @media (max-width:860px){.two,.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">X</div>
+  <div>
+    <h1>Week 2 Lecture — Clean, Look Up & Summarize</h1>
+    <small>Days 6–10 · Text cleaning, lookups, dates, PivotTables, charts</small>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label" id="progLabel">0% complete</div>
+    <div class="progress"><div id="progBar"></div></div>
+  </div>
+</header>
+<div class="layout">
+  <nav><ol id="navList"></ol></nav>
+  <main>
+  <!-- ===== INTRO ===== -->
+  <section class="lesson" data-title="Week 2 overview">
+    <div class="kicker">Week 2 · Lecture</div>
+    <h2>Clean, Look Up & Summarize</h2>
+    <p>Last week you learned to calculate. This week you'll learn the full beginner analyst workflow: <b>clean</b> messy data → <b>combine</b> it with lookups → <b>summarize</b> it with SUMIFS and PivotTables → <b>show</b> it with charts.</p>
+    <div class="grid2">
+      <div class="card"><h4><span class="daytag">Day 6</span>Cleaning text</h4>TRIM, PROPER, LEFT/RIGHT/MID, FIND, joining text, Flash Fill.</div>
+      <div class="card"><h4><span class="daytag">Day 7</span>Lookups</h4>VLOOKUP, XLOOKUP, INDEX/MATCH and IFERROR.</div>
+      <div class="card"><h4><span class="daytag">Day 8</span>Dates & multi-criteria</h4>YEAR, MONTH, TODAY, COUNTIFS, SUMIFS, AVERAGEIFS.</div>
+      <div class="card"><h4><span class="daytag">Day 9</span>PivotTables</h4>Summarize thousands of rows in seconds.</div>
+      <div class="card"><h4><span class="daytag">Day 10</span>Charts & a mini dashboard</h4>Pick the right chart and add slicers.</div>
+      <div class="card"><h4>🏁 Wrap-up</h4>Cheat sheet, workflow and final activities.</div>
+    </div>
+    <div class="tip"><b>Same dataset as Week 1:</b> 40 sales orders. On Day 6 we also work with a messy customer list.</div>
+    <div class="footer-nav"><span></span><button class="btn next">Start Day 6 →</button></div>
+  </section>
+
+  <!-- ===== DAY 6 ===== -->
+  <section class="lesson" data-title="Day 6 · Cleaning text">
+    <div class="kicker">Day 6</div>
+    <h2>Cleaning messy text</h2>
+    <p>Real data arrives messy: extra spaces, random capitals, codes jammed together. If "Omar Haddad" and "omar haddad " are different values, every COUNTIF and PivotTable will be wrong. Cleaning comes first.</p>
+    <div class="grid2">
+      <div class="card"><h4>Fix spacing & case</h4><code>TRIM</code> removes extra spaces · <code>PROPER</code> Title Case · <code>UPPER</code> / <code>LOWER</code></div>
+      <div class="card"><h4>Cut text apart</h4><code>LEFT(text,n)</code> · <code>RIGHT(text,n)</code> · <code>MID(text,start,n)</code> · <code>LEN</code> counts characters · <code>FIND</code> gives a position</div>
+      <div class="card"><h4>Join & replace</h4><code>=A2&amp;" "&amp;B2</code> · <code>CONCAT</code> / <code>TEXTJOIN</code> · <code>SUBSTITUTE(text,old,new)</code></div>
+      <div class="card"><h4>No-formula tools</h4><b>Flash Fill</b> <kbd>Ctrl</kbd>+<kbd>E</kbd> · <b>Text to Columns</b> · <b>Remove Duplicates</b> · Find &amp; Replace <kbd>Ctrl</kbd>+<kbd>H</kbd></div>
+    </div>
+
+    <div class="play"><h4>Playground — Text function lab</h4>
+      <p style="margin-top:0">Edit the messy value in A2. Every formula updates live. Notice how <code>LEN</code> reveals hidden spaces.</p>
+      <div class="controls">A2 = <input id="txIn" value="   omar   HADDAD  " style="width:280px;font-family:Consolas">
+        n = <input id="txN" type="number" value="4" min="0" max="30" style="width:60px"> start = <input id="txS" type="number" value="2" min="1" max="30" style="width:60px"></div>
+      <div class="scroll"><table class="xt styled" id="txTable"></table></div>
+    </div>
+
+    <div class="play"><h4>Playground — Split a full name (LEFT + FIND)</h4>
+      <p style="margin-top:0">To grab a first name you need to know <i>where the space is</i>: <code>=LEFT(A2, FIND(" ", A2) - 1)</code>.</p>
+      <div class="controls">A2 = <input id="fnmIn" value="Amira Khan" style="width:220px;font-family:Consolas"></div>
+      <div class="fx-out" id="fnmOut"></div>
+    </div>
+
+    <div class="tip"><b>Finish the job:</b> once your cleaning formulas work, copy the clean column and use <b>Paste Special ▸ Values</b> to turn formulas into fixed values before deleting the messy column.</div>
+
+    <div class="qc" data-a="2"><div class="qt">1. What does <code>=PROPER(TRIM("  jOHN   smith "))</code> return?</div>
+      <button class="opt">"JOHN SMITH"</button><button class="opt">"John   Smith"</button><button class="opt">"John Smith"</button><button class="opt">"jOHN smith"</button>
+      <div class="why">💡 TRIM removes leading/trailing spaces and squeezes inner spaces to one; PROPER capitalizes each word.</div></div>
+    <div class="qc" data-a="0"><div class="qt">2. A2 holds "INV-2026-0042". Which formula returns "0042"?</div>
+      <button class="opt">=RIGHT(A2,4)</button><button class="opt">=LEFT(A2,4)</button><button class="opt">=MID(A2,4,4)</button><button class="opt">=LEN(A2)</button>
+      <div class="why">💡 RIGHT takes characters from the end.</div></div>
+    <div class="feedback sec-msg"></div>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><button class="btn next" disabled>Next: Day 7 →</button></div>
+  </section>
+
+  <!-- ===== DAY 7 ===== -->
+  <section class="lesson" data-title="Day 7 · Lookups">
+    <div class="kicker">Day 7</div>
+    <h2>Lookups: VLOOKUP, XLOOKUP, INDEX/MATCH</h2>
+    <p>A lookup finds a value in one table and brings back related information — like a phone book: find the name, read across to the number. It lets you combine data from two tables, e.g. add each product's <b>Unit Cost</b> to every sales order.</p>
+    <div class="fx-out">=VLOOKUP(lookup_value, table_array, col_index_num, FALSE)</div>
+    <ul>
+      <li><b>lookup_value</b> — what to find (e.g. the product name in this row).</li>
+      <li><b>table_array</b> — the lookup table. The value must be in its <b>first column</b>. Lock it with <code>$</code>!</li>
+      <li><b>col_index_num</b> — which column of that table to return (1 = first).</li>
+      <li><b>FALSE</b> — exact match. Almost always what you want.</li>
+    </ul>
+
+    <div class="play"><h4>Playground — VLOOKUP step by step</h4>
+      <div class="controls">
+        lookup_value <select id="vlVal"></select>
+        col_index_num <select id="vlCol"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+        match <select id="vlMatch"><option value="FALSE">FALSE (exact)</option><option value="TRUE">TRUE (approximate)</option></select>
+        <label><input type="checkbox" id="vlErr"> wrap in IFERROR</label>
+      </div>
+      <div class="fx-out" id="vlFx"></div>
+      <div class="result" id="vlRes"></div>
+      <div class="scroll"><table class="xt styled" id="vlTable"></table></div>
+      <p id="vlNote" style="font-size:14px;color:var(--muted)"></p>
+    </div>
+
+    <h3>Modern & flexible alternatives</h3>
+    <div class="grid2">
+      <div class="card"><h4>XLOOKUP (Excel 365 / 2021+)</h4><code>=XLOOKUP(G2, Products[Product], Products[Unit Cost], "Not found")</code><br>Exact match by default, can look <b>left</b>, and has a built-in "not found" message.</div>
+      <div class="card"><h4>INDEX + MATCH (every version)</h4><code>=INDEX(Products[Unit Cost], MATCH(G2, Products[Product], 0))</code><br>MATCH finds the row number; INDEX returns the value at that row. Works in any direction.</div>
+    </div>
+    <div class="warn"><b>#N/A</b> means "not found". Common causes: extra spaces (TRIM!), a typo, a number stored as text, or a missing <code>FALSE</code>. Use <code>=IFERROR(formula, "Not found")</code> to show a friendly message — but fix real data problems first.</div>
+
+    <div class="qc" data-a="1"><div class="qt">1. In <code>=VLOOKUP(A2, $F$2:$I$20, 3, FALSE)</code>, what does 3 mean?</div>
+      <button class="opt">Return the 3rd row</button><button class="opt">Return the value from the 3rd column of F:I (column H)</button><button class="opt">Find 3 matches</button><button class="opt">Search column C</button>
+      <div class="why">💡 col_index_num counts columns inside table_array: F=1, G=2, H=3.</div></div>
+    <div class="qc" data-a="3"><div class="qt">2. Your lookup value is in column D but the answer is in column B (to its left). Which approach works?</div>
+      <button class="opt">VLOOKUP with a negative column number</button><button class="opt">VLOOKUP with TRUE</button><button class="opt">COUNTIF</button><button class="opt">XLOOKUP or INDEX/MATCH</button>
+      <div class="why">💡 VLOOKUP only looks right. XLOOKUP and INDEX/MATCH can return from any column.</div></div>
+    <div class="feedback sec-msg"></div>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><button class="btn next" disabled>Next: Day 8 →</button></div>
+  </section>
+
+  <!-- ===== DAY 8 ===== -->
+  <section class="lesson" data-title="Day 8 · Dates & SUMIFS">
+    <div class="kicker">Day 8</div>
+    <h2>Dates & multi-criteria summaries</h2>
+    <p>Dates are serial numbers, so you can do math with them: <code>=B3-B2</code> gives the number of days between two dates. Date functions pull dates apart and build them back up.</p>
+
+    <div class="play"><h4>Playground — Date function lab</h4>
+      <div class="controls">A2 = <input type="date" id="dtA" value="2026-03-15"></div>
+      <div class="scroll"><table class="xt styled" id="dateTable"></table></div>
+    </div>
+
+    <h3>COUNTIFS, SUMIFS, AVERAGEIFS — many conditions at once</h3>
+    <div class="fx-out">=SUMIFS(sum_range, criteria_range1, criteria1, criteria_range2, criteria2, …)</div>
+    <div class="warn"><b>Argument order trap:</b> in <code>SUMIF</code> the sum range comes <b>last</b>; in <code>SUMIFS</code> it comes <b>first</b>. All conditions must be true (AND logic).</div>
+    <p>For a date range, use two conditions on the same date column: <code>tblSales[Date], "&gt;="&amp;DATE(2026,3,1), tblSales[Date], "&lt;"&amp;DATE(2026,4,1)</code></p>
+
+    <div class="play"><h4>Playground — SUMIFS builder</h4>
+      <div class="controls">
+        <select id="sfFn"><option>SUMIFS</option><option>COUNTIFS</option><option>AVERAGEIFS</option></select>
+        <span id="sfMeasureWrap">of <select id="sfMeasure"><option value="revenue">Revenue</option><option value="units">Units</option></select></span>
+        where Region = <select id="sfR"><option value="">(any)</option><option>East</option><option>North</option><option>South</option><option>West</option></select>
+        and Category = <select id="sfC"><option value="">(any)</option><option>Electronics</option><option>Furniture</option><option>Supplies</option></select>
+        and Month = <select id="sfM"><option value="">(any)</option><option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option><option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option></select>
+      </div>
+      <div class="fx-out" id="sfsFx"></div>
+      <div class="result" id="sfsRes"></div>
+      <div class="scroll" style="max-height:260px;overflow-y:auto" id="sfsTable"></div>
+    </div>
+
+    <div class="qc" data-a="2"><div class="qt">1. A2 = 2026-03-15. What does <code>=MONTH(A2)</code> return?</div>
+      <button class="opt">"March"</button><button class="opt">15</button><button class="opt">3</button><button class="opt">2026</button>
+      <div class="why">💡 MONTH returns the month number 1–12. For the name use <code>=TEXT(A2,"mmm")</code>.</div></div>
+    <div class="qc" data-a="0"><div class="qt">2. Which formula totals Revenue (I) for West (C) AND Electronics (F)?</div>
+      <button class="opt">=SUMIFS(I:I, C:C, "West", F:F, "Electronics")</button><button class="opt">=SUMIFS(C:C, "West", F:F, "Electronics", I:I)</button><button class="opt">=SUMIF(C:C, "West", F:F, "Electronics")</button><button class="opt">=COUNTIFS(I:I, "West", "Electronics")</button>
+      <div class="why">💡 SUMIFS: sum range first, then pairs of (criteria range, criteria).</div></div>
+    <div class="feedback sec-msg"></div>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><button class="btn next" disabled>Next: Day 9 →</button></div>
+  </section>
+
+  <!-- ===== DAY 9 ===== -->
+  <section class="lesson" data-title="Day 9 · PivotTables">
+    <div class="kicker">Day 9</div>
+    <h2>PivotTables — summaries in seconds</h2>
+    <p>A <b>PivotTable</b> summarizes a whole Table by dragging fields into four areas. No formulas needed — and you can rearrange it instantly.</p>
+    <ol>
+      <li>Click inside your Table ▸ <b>Insert ▸ PivotTable</b> ▸ New Worksheet ▸ OK.</li>
+      <li>Drag fields into <b>Rows</b> (groups down the side), <b>Columns</b> (groups across the top), <b>Values</b> (the numbers to calculate) and <b>Filters</b>.</li>
+      <li>Number fields are <b>summed</b> by default; text fields are <b>counted</b>. Change it in <b>Value Field Settings</b>.</li>
+      <li>Right-click a value ▸ <b>Show Values As ▸ % of Grand Total</b> to see shares.</li>
+      <li>Right-click a date ▸ <b>Group</b> ▸ Months to summarize by month.</li>
+      <li>Source data changed? Right-click ▸ <b>Refresh</b>. PivotTables do <b>not</b> update on their own.</li>
+    </ol>
+
+    <div class="play"><h4>Playground — Build a PivotTable</h4>
+      <div class="controls">
+        Rows <select id="pvRow"><option value="region">Region</option><option value="category">Category</option><option value="rep">Rep</option><option value="month">Month (grouped date)</option><option value="product">Product</option></select>
+        Columns <select id="pvCol"><option value="">(none)</option><option value="category">Category</option><option value="region">Region</option></select>
+        Values <select id="pvVal"><option value="sum">Sum of Revenue</option><option value="count">Count of Order ID</option><option value="avg">Average of Units</option></select>
+        Show as <select id="pvShow"><option value="">No calculation</option><option value="pct">% of Grand Total</option></select>
+        Filter Region <select id="pvF"><option value="">(All)</option><option>East</option><option>North</option><option>South</option><option>West</option></select>
+      </div>
+      <div class="scroll" id="pvTable"></div>
+      <div class="bars" id="pvBars"></div>
+    </div>
+
+    <div class="qc" data-a="1"><div class="qt">1. You add new rows to the source Table. What must you do so the PivotTable includes them?</div>
+      <button class="opt">Nothing, it updates automatically</button><button class="opt">Refresh the PivotTable</button><button class="opt">Delete and rebuild it</button><button class="opt">Press Ctrl+T</button>
+      <div class="why">💡 Right-click ▸ Refresh (or Data ▸ Refresh All). Using a Table as the source means the new rows are included on refresh.</div></div>
+    <div class="qc" data-a="3"><div class="qt">2. You drag the text field "Rep" into Values. What does the PivotTable show?</div>
+      <button class="opt">Sum of Rep</button><button class="opt">An error</button><button class="opt">Average of Rep</button><button class="opt">Count of Rep</button>
+      <div class="why">💡 Text can't be summed, so Excel counts it.</div></div>
+    <div class="feedback sec-msg"></div>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><button class="btn next" disabled>Next: Day 10 →</button></div>
+  </section>
+
+  <!-- ===== DAY 10 ===== -->
+  <section class="lesson" data-title="Day 10 · Charts & dashboard">
+    <div class="kicker">Day 10</div>
+    <h2>Charts & a mini dashboard</h2>
+    <table class="shortcuts" style="border-collapse:collapse;width:100%;font-size:15px">
+      <tr><td><b>Column / Bar</b></td><td>Compare categories (bar when labels are long)</td></tr>
+      <tr><td><b>Line</b></td><td>A trend over time (months, days)</td></tr>
+      <tr><td><b>Pie / Doughnut</b></td><td>Parts of a whole — only with a few (2–5) slices</td></tr>
+      <tr><td><b>Scatter</b></td><td>Relationship between two numbers</td></tr>
+    </table>
+    <p>Good charts: a clear <b>title that states the point</b>, axes starting at zero for bars, no 3-D, few colors. Insert ▸ <b>Recommended Charts</b> is a great start; <b>PivotCharts</b> and <b>Slicers</b> (clickable filter buttons) turn a PivotTable into a mini dashboard.</p>
+
+    <div class="play"><h4>Playground — Which chart would you choose?</h4>
+      <div id="chGame"></div>
+    </div>
+
+    <div class="play"><h4>Playground — Mini dashboard with a slicer</h4>
+      <div class="controls"><b>Region slicer:</b> <div class="slicer" id="dbSlicer"></div></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Revenue</div><div class="v" id="dbRev"></div></div>
+        <div class="kpi"><div class="k">Orders</div><div class="v" id="dbOrd"></div></div>
+        <div class="kpi"><div class="k">Avg order</div><div class="v" id="dbAvg"></div></div>
+        <div class="kpi"><div class="k">Top category</div><div class="v" id="dbTop" style="font-size:18px"></div></div>
+      </div>
+      <div class="two"><div><b style="font-size:14px">Revenue by month</b><div class="bars" id="dbMonth"></div></div><div><b style="font-size:14px">Revenue by category</b><div class="bars" id="dbCat"></div></div></div>
+    </div>
+
+    <div class="qc" data-a="2"><div class="qt">1. You want to show how monthly revenue changed from January to June. Best chart?</div>
+      <button class="opt">Pie</button><button class="opt">Scatter</button><button class="opt">Line</button><button class="opt">Doughnut</button>
+      <div class="why">💡 Lines show trends over time.</div></div>
+    <div class="qc" data-a="0"><div class="qt">2. What is a Slicer?</div>
+      <button class="opt">Clickable filter buttons for a PivotTable or Table</button><button class="opt">A tool that splits text into columns</button><button class="opt">A chart type</button><button class="opt">A function that cuts text</button>
+      <div class="why">💡 Insert ▸ Slicer. One slicer can control several PivotTables at once.</div></div>
+    <div class="feedback sec-msg"></div>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><button class="btn next" disabled>Next: Wrap-up →</button></div>
+  </section>
+
+  <!-- ===== WRAP ===== -->
+  <section class="lesson" data-title="Week 2 wrap-up">
+    <div class="kicker">Wrap-up</div>
+    <h2>🎉 You've finished the 2-week course!</h2>
+    <h3>The beginner analyst workflow</h3>
+    <div class="grid2">
+      <div class="card"><h4>1 · Import & structure</h4>Make it a Table (<kbd>Ctrl</kbd>+<kbd>T</kbd>), check data types.</div>
+      <div class="card"><h4>2 · Clean</h4>TRIM, PROPER, split/join text, remove duplicates.</div>
+      <div class="card"><h4>3 · Enrich</h4>Lookups and calculated columns (IF, dates).</div>
+      <div class="card"><h4>4 · Summarize & show</h4>SUMIFS, PivotTables, charts and slicers.</div>
+    </div>
+    <h3>Week 2 cheat sheet</h3>
+    <table class="shortcuts" style="border-collapse:collapse;width:100%;font-size:15px">
+      <tr><td><b>Text</b></td><td>TRIM · PROPER · UPPER · LOWER · LEFT · RIGHT · MID · LEN · FIND · SUBSTITUTE · &amp; · Flash Fill <kbd>Ctrl</kbd>+<kbd>E</kbd></td></tr>
+      <tr><td><b>Lookups</b></td><td>VLOOKUP(…, FALSE) · XLOOKUP · INDEX/MATCH(…, 0) · IFERROR</td></tr>
+      <tr><td><b>Dates</b></td><td>TODAY · YEAR · MONTH · DAY · DATE · EOMONTH · TEXT(date,"mmm")</td></tr>
+      <tr><td><b>Multi-criteria</b></td><td>COUNTIFS · SUMIFS (sum range first!) · AVERAGEIFS</td></tr>
+      <tr><td><b>Summaries</b></td><td>PivotTable · Value Field Settings · Show Values As · Group · Refresh · Slicers</td></tr>
+      <tr><td><b>Charts</b></td><td>Column = compare · Line = trend · Pie = share (few slices)</td></tr>
+    </table>
+    <h3>Your Week 2 activities</h3>
+    <ol><li><b>Practice set</b> (30 questions)</li><li><b>Glossary</b> review</li><li><b>Quiz</b> (15 questions)</li><li><b>Exam</b> from the Week 2 exam bank</li></ol>
+    <div class="footer-nav"><button class="btn ghost back">← Back</button><span></span></div>
+  </section>
+
+  </main>
+</div>
+<script>
+/* ===== common: navigation, progress, knowledge checks ===== */
+const sections=[...document.querySelectorAll('section.lesson')];
+const done=new Set();
+const navList=document.getElementById('navList');
+sections.forEach((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.textContent=s.dataset.title;b.onclick=()=>go(i);li.appendChild(b);navList.appendChild(li)});
+const navBtns=[...navList.querySelectorAll('button')];
+let current=0;
+function go(i){sections.forEach(s=>s.classList.remove('active'));sections[i].classList.add('active');navBtns.forEach(b=>b.classList.remove('active'));navBtns[i].classList.add('active');current=i;if(!sections[i].querySelector('.qc')&&!sections[i].querySelector('.next'))complete(i);window.scrollTo({top:0,behavior:'smooth'})}
+function complete(i){if(done.has(i))return;done.add(i);navBtns[i].classList.add('done');const pct=Math.round(done.size/sections.length*100);document.getElementById('progBar').style.width=pct+'%';document.getElementById('progLabel').textContent=pct+'% complete'}
+const fmt=(n,d=2)=>typeof n==='number'?n.toLocaleString('en-US',{maximumFractionDigits:d}):n;
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* knowledge checks: <div class="qc" data-a="index"><div class="qt">Q</div><button class="opt">..</button>..<div class="why">..</div></div> */
+document.querySelectorAll('.qc').forEach(qc=>{
+  const a=+qc.dataset.a;
+  qc.querySelectorAll('.opt').forEach((b,j)=>b.onclick=()=>{
+    qc.querySelectorAll('.opt').forEach(x=>x.classList.remove('wrong'));
+    if(j===a){b.classList.add('right');qc.dataset.ok='1';qc.querySelector('.why').style.display='block';checkSection(qc.closest('section'))}
+    else{b.classList.add('wrong')}
+  });
+});
+function checkSection(sec){
+  const i=sections.indexOf(sec);
+  const all=[...sec.querySelectorAll('.qc')];
+  if(all.every(q=>q.dataset.ok==='1')){
+    complete(i);
+    const nb=sec.querySelector('.next');if(nb){nb.disabled=false}
+    const msg=sec.querySelector('.sec-msg');if(msg){msg.className='feedback ok sec-msg';msg.textContent='✅ All checks correct — section complete!'}
+  }
+}
+sections.forEach((s,i)=>{const nb=s.querySelector('.next');if(nb){nb.onclick=()=>go(i+1);if(!s.querySelector('.qc')){nb.disabled=false;nb.addEventListener('click',()=>complete(i))}}
+  const bb=s.querySelector('.back');if(bb)bb.onclick=()=>go(i-1)});
+/* seeded random + shared dataset */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
+const R=rng(20261);
+const REPS=[['Ali','North'],['Bea','West'],['Carlos','South'],['Dana','West'],['Eli','East'],['Fay','North'],['Gus','South'],['Hana','East']];
+const PRODUCTS=[['Laptop','Electronics',899],['Monitor','Electronics',249],['Headphones','Electronics',79],['Desk','Furniture',320],['Office Chair','Furniture',189],['Bookshelf','Furniture',140],['Printer Paper','Supplies',9.5],['Pens (box)','Supplies',6.25],['Notebook','Supplies',4.75],['Stapler','Supplies',12]];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun'];
+const ORDERS=[];
+for(let i=0;i<40;i++){
+  const rp=REPS[Math.floor(R()*REPS.length)],pr=PRODUCTS[Math.floor(R()*PRODUCTS.length)];
+  const units=pr[1]==='Supplies'?5+Math.floor(R()*40):1+Math.floor(R()*6);
+  const m=Math.floor(R()*6),d=1+Math.floor(R()*28);
+  ORDERS.push({id:1001+i,date:new Date(2026,m,d),month:MONTHS[m],rep:rp[0],region:rp[1],product:pr[0],category:pr[1],units,price:pr[2],revenue:Math.round(units*pr[2]*100)/100});
+}
+ORDERS.sort((a,b)=>a.date-b.date).forEach((o,i)=>o.id=1001+i);
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* ===== Week 2 interactions ===== */
+function smallTable(rows,extraHit){
+  const cols=[['id','Order ID'],['date','Date'],['region','Region'],['category','Category'],['units','Units'],['revenue','Revenue']];
+  let h='<table class="xt styled banded"><thead><tr>'+cols.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>';
+  rows.forEach(o=>h+='<tr>'+cols.map(c=>`<td class="${typeof o[c[0]]==='number'?'num':''} ${extraHit?extraHit(o,c[0]):''}">${c[0]==='date'?dstr(o.date):c[0]==='revenue'?money(o.revenue):o[c[0]]}</td>`).join('')+'</tr>');
+  return h+'</tbody></table>';
+}
+const vis=s=>'"'+String(s).replace(/ /g,'·')+'"';
+
+/* Day 6: text lab */
+function txDemo(){
+  const a=document.getElementById('txIn').value,n=+document.getElementById('txN').value||0,st=+document.getElementById('txS').value||1;
+  const trim=a.replace(/ +/g,' ').trim();
+  const proper=s=>s.toLowerCase().replace(/(^|[^a-z])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+  const fi=a.indexOf(' ');
+  const rows=[
+    ['=A2',a,'The original (· = a space)'],
+    ['=LEN(A2)',a.length,'Counts every character, including spaces'],
+    ['=TRIM(A2)',trim,'Removes extra spaces'],
+    ['=LEN(TRIM(A2))',trim.length,'Fewer characters after TRIM'],
+    ['=PROPER(TRIM(A2))',proper(trim),'Title Case'],
+    ['=UPPER(A2)',a.toUpperCase(),'ALL CAPS'],
+    ['=LOWER(A2)',a.toLowerCase(),'all lowercase'],
+    [`=LEFT(A2,${n})`,a.slice(0,n),`First ${n} characters`],
+    [`=RIGHT(A2,${n})`,n?a.slice(-n):'',`Last ${n} characters`],
+    [`=MID(A2,${st},${n})`,a.substr(st-1,n),`${n} characters starting at position ${st}`],
+    ['=FIND(" ",A2)',fi>=0?fi+1:'#VALUE!','Position of the first space'],
+    ['=SUBSTITUTE(A2," ","")',a.replace(/ /g,''),'Remove every space']
+  ];
+  document.getElementById('txTable').innerHTML='<thead><tr><th>Formula</th><th>Result</th><th>What it does</th></tr></thead><tbody>'+rows.map(r=>`<tr><td style="font-family:Consolas">${r[0]}</td><td style="font-family:Consolas"><b>${typeof r[1]==='number'?r[1]:vis(r[1])}</b></td><td style="color:var(--muted)">${r[2]}</td></tr>`).join('')+'</tbody>';
+}
+['txIn','txN','txS'].forEach(id=>document.getElementById(id).oninput=txDemo);txDemo();
+function fnmDemo(){const a=document.getElementById('fnmIn').value;const p=a.indexOf(' ');
+  document.getElementById('fnmOut').innerHTML=p<0?'FIND(" ",A2) → <b class="bad">#VALUE!</b> (no space found — wrap with IFERROR)':
+  `FIND(" ",A2) → <b>${p+1}</b><br>LEFT(A2, ${p+1}-1) → <b>"${a.slice(0,p)}"</b> &nbsp;← first name<br>MID(A2, ${p+2}, 100) → <b>"${a.slice(p+1)}"</b> &nbsp;← last name`}
+document.getElementById('fnmIn').oninput=fnmDemo;fnmDemo();
+
+/* Day 7: VLOOKUP */
+const PT=[['Bookshelf','Furniture',140,72,'OakLine'],['Desk','Furniture',320,175,'OakLine'],['Headphones','Electronics',79,38,'SoundCo'],['Laptop','Electronics',899,610,'TechSource'],['Monitor','Electronics',249,150,'TechSource'],['Notebook','Supplies',4.75,1.9,'PaperPlus'],['Office Chair','Furniture',189,98,'OakLine'],['Pens (box)','Supplies',6.25,2.4,'PaperPlus'],['Printer Paper','Supplies',9.5,5.1,'PaperPlus'],['Stapler','Supplies',12,5.5,'OfficeMax']];
+const PH=['Product','Category','Price','Unit Cost','Supplier'];
+document.getElementById('vlVal').innerHTML=[...PT.map(r=>r[0]),'Tablet','monitor ','Mouse'].map(v=>`<option value="${v}">"${v}"</option>`).join('');
+document.getElementById('vlVal').value='Monitor';
+function vlDemo(){
+  const v=document.getElementById('vlVal').value,c=+document.getElementById('vlCol').value,m=document.getElementById('vlMatch').value,err=document.getElementById('vlErr').checked;
+  let row=-1,note='';
+  if(m==='FALSE'){row=PT.findIndex(r=>r[0].toLowerCase()===v.toLowerCase());
+    if(row<0)note=v!==v.trim()?'Not found because of the trailing space! TRIM your data first.':'Exact match found nothing → #N/A.';
+    else note=`Found "${PT[row][0]}" in row ${row+1} of the table, then moved across to column ${c} (${PH[c-1]}).`}
+  else{for(let i=0;i<PT.length;i++){if(PT[i][0].toLowerCase()<=v.toLowerCase().trim())row=i}
+    note='Approximate match assumes the first column is sorted A→Z and returns the last value that is ≤ the lookup value — so it can silently return the WRONG row for text. Use FALSE for names and codes.'}
+  const raw=row<0?'#N/A':PT[row][c-1];
+  const res=row<0&&err?'Not found':raw;
+  const base=`VLOOKUP("${v}", $A$2:$E$11, ${c}, ${m})`;
+  document.getElementById('vlFx').textContent=err?`=IFERROR(${base}, "Not found")`:'='+base;
+  document.getElementById('vlRes').innerHTML=res==='#N/A'?'<span class="bad">#N/A</span>':(typeof res==='number'?money(res):res);
+  document.getElementById('vlNote').textContent=note;
+  document.getElementById('vlTable').innerHTML='<thead><tr>'+PH.map((h,i)=>`<th>${String.fromCharCode(65+i)}: ${h}</th>`).join('')+'</tr></thead><tbody>'+PT.map((r,i)=>'<tr>'+r.map((x,j)=>`<td class="${typeof x==='number'?'num':''} ${i===row&&j===c-1?'hitc':i===row||(j===0)?'':''} ${i===row&&j===0?'hit':''}">${typeof x==='number'?money(x):x}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+['vlVal','vlCol','vlMatch','vlErr'].forEach(id=>document.getElementById(id).onchange=vlDemo);vlDemo();
+
+/* Day 8: dates */
+function dateDemo(){
+  const val=document.getElementById('dtA').value;if(!val)return;
+  const [y,m,d]=val.split('-').map(Number);const dt=new Date(y,m-1,d);
+  const serial=Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000);
+  const eom=new Date(y,m,0);const today=new Date();today.setHours(0,0,0,0);
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const mn=dt.toLocaleString('en-US',{month:'short'});
+  const rows=[
+    ['=A2 (as a number)',serial,'Dates are stored as day counts'],
+    ['=YEAR(A2)',y,''],['=MONTH(A2)',m,'Month number 1–12'],['=DAY(A2)',d,''],
+    ['=WEEKDAY(A2)',dt.getDay()+1,`1 = Sunday … 7 = Saturday (${days[dt.getDay()]})`],
+    ['=TEXT(A2,"mmm")',mn,'Month name as text — great for labels'],
+    ['=TEXT(A2,"dddd")',days[dt.getDay()],'Day name as text'],
+    ['=EOMONTH(A2,0)',dstr(eom),'Last day of the month'],
+    ['=DATE(YEAR(A2),MONTH(A2),1)',dstr(new Date(y,m-1,1)),'First day of the month'],
+    ['=A2+30',dstr(new Date(y,m-1,d+30)),'30 days later — just add!'],
+    ['=TODAY()-A2',Math.round((today-dt)/86400000),'Days between A2 and today (TODAY() updates every day)']
+  ];
+  document.getElementById('dateTable').innerHTML='<thead><tr><th>Formula</th><th>Result</th><th>Note</th></tr></thead><tbody>'+rows.map(r=>`<tr><td style="font-family:Consolas">${r[0]}</td><td><b>${r[1]}</b></td><td style="color:var(--muted)">${r[2]}</td></tr>`).join('')+'</tbody>';
+}
+document.getElementById('dtA').oninput=dateDemo;dateDemo();
+
+/* Day 8: SUMIFS */
+function sumifsDemo(){
+  const fn=document.getElementById('sfFn').value,ms=document.getElementById('sfMeasure').value,r=document.getElementById('sfR').value,c=document.getElementById('sfC').value,mo=document.getElementById('sfM').value;
+  document.getElementById('sfMeasureWrap').style.display=fn==='COUNTIFS'?'none':'inline';
+  const ok=o=>(!r||o.region===r)&&(!c||o.category===c)&&(mo===''||o.date.getMonth()===+mo);
+  const hits=ORDERS.filter(ok);
+  const crit=[];
+  if(r)crit.push(`tblSales[Region], "${r}"`);
+  if(c)crit.push(`tblSales[Category], "${c}"`);
+  if(mo!==''){crit.push(`tblSales[Date], ">="&DATE(2026,${+mo+1},1)`);crit.push(`tblSales[Date], "<"&DATE(2026,${+mo+2},1)`)}
+  const mname=ms==='revenue'?'Revenue':'Units';
+  let fx;
+  if(!crit.length)fx=fn==='COUNTIFS'?'=COUNTA(tblSales[Order ID])   ← no criteria chosen':`=${fn==='SUMIFS'?'SUM':'AVERAGE'}(tblSales[${mname}])   ← no criteria chosen`;
+  else fx=fn==='COUNTIFS'?`=COUNTIFS(${crit.join(', ')})`:`=${fn}(tblSales[${mname}], ${crit.join(', ')})`;
+  document.getElementById('sfsFx').textContent=fx;
+  let res;const s=hits.reduce((a,o)=>a+o[ms],0);
+  if(fn==='COUNTIFS')res=hits.length;else if(fn==='SUMIFS')res=ms==='revenue'?money(s):fmt(s);else res=hits.length?(ms==='revenue'?money(s/hits.length):fmt(s/hits.length)):'#DIV/0!';
+  document.getElementById('sfsRes').textContent=res+(fn!=='COUNTIFS'?`  (${hits.length} matching rows)`:'');
+  document.getElementById('sfsTable').innerHTML=smallTable(ORDERS,(o,k)=>ok(o)?(k===ms&&fn!=='COUNTIFS'?'hitc':'hit'):'');
+}
+['sfFn','sfMeasure','sfR','sfC','sfM'].forEach(id=>document.getElementById(id).onchange=sumifsDemo);sumifsDemo();
+
+/* Day 9: pivot builder */
+function pivot(){
+  const rf=document.getElementById('pvRow').value,cf=document.getElementById('pvCol').value,vf=document.getElementById('pvVal').value,sh=document.getElementById('pvShow').value,flt=document.getElementById('pvF').value;
+  const data=ORDERS.filter(o=>!flt||o.region===flt);
+  const order=f=>f==='month'?MONTHS.filter(m=>data.some(o=>o.month===m)):[...new Set(data.map(o=>o[f]))].sort();
+  const rk=order(rf),ck=cf&&cf!==rf?order(cf):['__all'];
+  const agg=arr=>{if(!arr.length)return null;if(vf==='sum')return arr.reduce((a,o)=>a+o.revenue,0);if(vf==='count')return arr.length;return arr.reduce((a,o)=>a+o.units,0)/arr.length};
+  const grand=agg(data);
+  const show=v=>{if(v===null)return'';if(sh==='pct'&&vf!=='avg')return(v/grand*100).toFixed(1)+'%';return vf==='sum'?money(v):fmt(v,2)};
+  const label={region:'Region',category:'Category',rep:'Rep',month:'Month',product:'Product'};
+  const vname={sum:'Sum of Revenue',count:'Count of Order ID',avg:'Average of Units'}[vf];
+  let h=`<table class="xt styled"><thead><tr><th>${vname}${cf&&cf!==rf?' / '+label[cf]+' ▸':''}<br><span style="font-weight:400;font-size:12px">${label[rf]} ▾</span></th>`+(ck[0]==='__all'?'<th>Total</th>':ck.map(c=>`<th>${c}</th>`).join('')+'<th>Grand Total</th>')+'</tr></thead><tbody>';
+  const rowTotals=[];
+  rk.forEach(r=>{const rows=data.filter(o=>o[rf]===r);const t=agg(rows);rowTotals.push([r,t]);
+    h+=`<tr><td><b>${r}</b></td>`+(ck[0]==='__all'?'':ck.map(c=>`<td class="num">${show(agg(rows.filter(o=>o[cf]===c)))}</td>`).join(''))+`<td class="num"><b>${show(t)}</b></td></tr>`});
+  h+=`<tr><td style="border-top:2px solid var(--green)"><b>Grand Total</b></td>`+(ck[0]==='__all'?'':ck.map(c=>`<td class="num" style="border-top:2px solid var(--green)"><b>${show(agg(data.filter(o=>o[cf]===c)))}</b></td>`).join(''))+`<td class="num" style="border-top:2px solid var(--green)"><b>${show(grand)}</b></td></tr></tbody></table>`;
+  if(cf===rf)h+='<p class="bad" style="font-size:13px">The same field can\'t be in Rows and Columns — Columns ignored.</p>';
+  if(sh==='pct'&&vf==='avg')h+='<p style="font-size:13px;color:var(--muted)">% of Grand Total doesn\'t make sense for an average, so it\'s shown as a plain number.</p>';
+  document.getElementById('pvTable').innerHTML=h;
+  const max=Math.max(...rowTotals.map(x=>x[1]));
+  document.getElementById('pvBars').innerHTML='<b style="font-size:13px">PivotChart</b>'+rowTotals.map(([r,t])=>`<div class="bar-row"><span class="lbl">${r}</span><div class="bar" style="width:${Math.max(2,t/max*60)}%"></div><span class="val">${show(t)}</span></div>`).join('');
+}
+['pvRow','pvCol','pvVal','pvShow','pvF'].forEach(id=>document.getElementById(id).onchange=pivot);pivot();
+
+/* Day 10: chart chooser */
+const CG=[
+  ['Compare total revenue of 4 regions','Column',{Column:'✅ Column charts compare categories clearly.',Line:'❌ Lines suggest a sequence over time; regions have no order.',Pie:'Possible with 4 slices, but bars make differences easier to compare.',Scatter:'❌ Scatter needs two numeric variables.'}],
+  ['Show revenue for each month Jan → Jun','Line',{Column:'Works, but a line shows the trend more clearly.',Line:'✅ Lines are the go-to for trends over time.',Pie:'❌ Months aren\'t parts of a whole you want to compare as slices.',Scatter:'❌ Not for a time trend.'}],
+  ['Show each category\'s share of total revenue (3 categories)','Pie',{Column:'Works, but a pie shows "share of the whole" directly.',Line:'❌ No time element here.',Pie:'✅ Few slices, parts of a whole — a pie (or doughnut) is fine.',Scatter:'❌ Not for shares.'}],
+  ['Do orders with more Units have higher Revenue?','Scatter',{Column:'❌ Columns compare categories, not two numbers.',Line:'❌ Lines are for ordered time data.',Pie:'❌ Not parts of a whole.',Scatter:'✅ Scatter plots show the relationship between two numbers.'}]
+];
+let cgi=0;
+function chGame(){
+  const box=document.getElementById('chGame');
+  if(cgi>=CG.length){box.innerHTML='<p class="ok"><b>🎉 All 4 scenarios done! You can pick the right chart for the job.</b></p><button class="btn ghost" id="cgAgain">Play again</button>';document.getElementById('cgAgain').onclick=()=>{cgi=0;chGame()};return}
+  const [q,ans,fb]=CG[cgi];
+  box.innerHTML=`<p style="margin-top:0"><b>Scenario ${cgi+1}/4:</b> ${q}</p><div class="slicer">${Object.keys(fb).map(k=>`<button data-k="${k}">${{Column:'📊',Line:'📈',Pie:'🥧',Scatter:'⚬'}[k]} ${k}</button>`).join('')}</div><div class="feedback" id="cgFb"></div>`;
+  box.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k,f=document.getElementById('cgFb');f.textContent=fb[k];
+    if(k===ans){f.className='feedback ok';b.classList.add('on');setTimeout(()=>{cgi++;chGame()},1400)}else f.className='feedback bad';
+  });
+}
+chGame();
+
+/* Day 10: dashboard */
+let dbReg='All';
+function dash(){
+  const regs=['All','East','North','South','West'];
+  document.getElementById('dbSlicer').innerHTML=regs.map(r=>`<button class="${r===dbReg?'on':''}" data-r="${r}">${r}</button>`).join('');
+  document.querySelectorAll('#dbSlicer button').forEach(b=>b.onclick=()=>{dbReg=b.dataset.r;dash()});
+  const d=ORDERS.filter(o=>dbReg==='All'||o.region===dbReg);
+  const rev=d.reduce((a,o)=>a+o.revenue,0);
+  document.getElementById('dbRev').textContent=money(rev);
+  document.getElementById('dbOrd').textContent=d.length;
+  document.getElementById('dbAvg').textContent=d.length?money(rev/d.length):'-';
+  const byCat={};d.forEach(o=>byCat[o.category]=(byCat[o.category]||0)+o.revenue);
+  const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('dbTop').textContent=top?top[0]:'-';
+  const byM=MONTHS.map(m=>[m,d.filter(o=>o.month===m).reduce((a,o)=>a+o.revenue,0)]);
+  const mx=Math.max(1,...byM.map(x=>x[1]));
+  document.getElementById('dbMonth').innerHTML=byM.map(([m,v])=>`<div class="bar-row"><span class="lbl" style="width:40px">${m}</span><div class="bar" style="width:${Math.max(1,v/mx*65)}%"></div><span class="val">${money(v)}</span></div>`).join('');
+  const cats=['Electronics','Furniture','Supplies'].map(c=>[c,byCat[c]||0]);const mc=Math.max(1,...cats.map(x=>x[1]));
+  document.getElementById('dbCat').innerHTML=cats.map(([c,v])=>`<div class="bar-row"><span class="lbl" style="width:80px">${c}</span><div class="bar" style="width:${Math.max(1,v/mc*55)}%;background:#2463A6"></div><span class="val">${money(v)}</span></div>`).join('');
+}
+dash();
+
+go(0);
+</script>
+</body>
+</html>
